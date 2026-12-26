@@ -2,6 +2,7 @@ node_modules/
 .next/
 out/
 .data/
+data/daily-news.json
 *.log
 .env
 .env.local

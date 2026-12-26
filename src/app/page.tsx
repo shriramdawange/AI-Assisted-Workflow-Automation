@@ -1,5 +1,5 @@
-import Dashboard from '@/components/dashboard';
+import NewsDashboard from '@/components/newsDashboard';
 
 export default function HomePage() {
-  return <Dashboard />;
+  return <NewsDashboard />;
 }

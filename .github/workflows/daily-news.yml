@@ -1,0 +1,38 @@
+name: Daily Tech News scrape
+
+# Server-side daily run (07:00 IST) is handled by Vercel Cron in vercel.json.
+# This workflow is a backup/off-machine trigger: set the NEWS_BASE_URL and
+# CRON_SECRET repository secrets and it will hit the same cron endpoint,
+# then commit the snapshot to data/daily-news.json.
+on:
+  schedule:
+    - cron: '30 1 * * *' # 07:00 IST
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scrape today's tech news
+        env:
+          NEWS_BASE_URL: ${{ secrets.NEWS_BASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$NEWS_BASE_URL" ]; then
+            echo "NEWS_BASE_URL secret is not set — skipping. Add it under Settings → Secrets → Actions."
+            exit 0
+          fi
+          npm run scrape:news
+      - name: Commit snapshot
+        run: |
+          if [ -f data/daily-news.json ]; then
+            git config user.name "techpulse-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add -f data/daily-news.json
+            git diff --cached --quiet || git commit -m "Daily tech news snapshot ($(date -u +%F))"
+            git push
+          fi
