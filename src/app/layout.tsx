@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'FlowGuard · AI-Assisted Workflow Automation',
-  description: 'Controlled AI workflow planning, human approvals, verified execution, receipts, and audit trails.',
+  title: 'TechPulse Daily · Tech, Innovation, AI & Agentic AI News',
+  description: 'A daily tech news scraper and dashboard covering Tech, Innovation, AI, Agentic AI, startups, gadgets and web development — scraped every day from 17 sources. Plus the FlowGuard controlled AI workflow automation workspace.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

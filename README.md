@@ -1,4 +1,34 @@
-# FlowGuard — AI-Assisted Workflow Automation
+# TechPulse Daily — Daily Tech News Scraper + FlowGuard Workflow Automation
+
+The landing page is now a **daily tech news scraper and dashboard** covering
+**Tech, Innovation, AI, Agentic AI, Startups, Gadgets, and Web & Dev**. It
+scrapes 17 public RSS/Atom feeds (TechCrunch, The Verge, Ars Technica, Wired,
+MIT Technology Review, VentureBeat, OpenAI, Anthropic, Google DeepMind, The
+Register, DEV, Product Hunt, plus Google News topic searches for Agentic AI,
+Generative AI, chips/semiconductors, and innovation) — no API keys needed.
+
+- **Scraper** (`src/lib/news/`): dependency-free RSS/Atom parser, keyword-weighted
+  categorization (Agentic AI wins over generic AI), canonical-URL + title
+  deduplication, trending scores, and an auto-built "Today in 60 seconds" digest.
+- **Dashboard** (`/` and `/news`): top story, daily brief, category pills with
+  counts, full-text search, source filter, trending/latest sort, timeframe
+  filters, bookmarks + read tracking (localStorage), a story reader with key
+  points and related stories, trending rail, hot topics, and live feed health.
+- **Schedule**: results cache for 15 minutes; Vercel Cron re-scrapes daily at
+  07:00 IST (`30 1 * * *` in `vercel.json` → `GET /api/news/cron`, protected by
+  `CRON_SECRET`). A GitHub Actions workflow (`.github/workflows/daily-news.yml`)
+  and `npm run scrape:news` can trigger the same run from anywhere.
+- **API**: `GET /api/news` (optional `?category=&q=&sourceId=&refresh=1`),
+  `POST /api/news/refresh`, `GET /api/news/cron`.
+- **Supabase**: when `DATABASE_URL` is set, scrapes archive into
+  `news_articles` / `news_runs` (see `supabase/schema.sql`). With no database,
+  everything works from memory; if all feeds are unreachable the API serves a
+  clearly-labelled sample snapshot (`live: false`) so the UI is never empty.
+
+Below is the original **FlowGuard** controlled workflow-automation product,
+still available at `/workflows`, `/approvals`, `/activity`, and `/registry`.
+
+---
 
 A complete, code-level controlled workflow executor for **Vercel + Supabase + OpenRouter**. There is no Docker requirement and no workflow-agent plugin. The AI drafts a plan; backend software independently enforces the registry, policy, approvals, execution, receipts, and audit trail.
 
@@ -126,6 +156,9 @@ All routes except health require a user. Demo mode supplies a demo user automati
 | `GET` | `/api/workflows/{id}/audit` | Read authorized audit events |
 | `GET` | `/api/tools` | Read the approved registry |
 | `GET` | `/api/health` | Service/planner/store status |
+| `GET` | `/api/news` | Daily Tech News payload (articles, sources, digest); filters: `category`, `q`, `sourceId`, `refresh=1` |
+| `POST` | `/api/news/refresh` | Bypass cache and re-scrape all feeds immediately |
+| `GET` | `/api/news/cron` | Daily cron scrape (Vercel Cron, `CRON_SECRET` Bearer auth) |
 | `POST` | `/api/auth/login` | Demo-only signed session login |
 | `GET` | `/api/auth/me` | Current verified user |
 | `POST` | `/api/auth/logout` | Clear the demo session |

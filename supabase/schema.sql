@@ -114,3 +114,32 @@ CREATE TRIGGER audit_events_immutable BEFORE UPDATE OR DELETE ON audit_events
 
 -- The registry table is a durable reference copy. The executable registry in
 -- src/lib/tools/registry.ts remains the code-level source of truth.
+
+-- Daily Tech News scraper archive (populated by /api/news/cron and refreshes
+-- when DATABASE_URL is set; the app also creates these tables on first scrape).
+CREATE TABLE IF NOT EXISTS news_articles (
+  id text PRIMARY KEY,
+  title text NOT NULL,
+  link text NOT NULL,
+  summary text NOT NULL DEFAULT '',
+  image_url text,
+  author text,
+  source_id text NOT NULL,
+  source_name text NOT NULL,
+  category text NOT NULL,
+  tags jsonb NOT NULL DEFAULT '[]'::jsonb,
+  published_at timestamptz NOT NULL,
+  fetched_at timestamptz NOT NULL,
+  read_minutes integer NOT NULL DEFAULT 3,
+  score integer NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS news_articles_published_idx ON news_articles(published_at DESC);
+CREATE INDEX IF NOT EXISTS news_articles_category_idx ON news_articles(category, published_at DESC);
+CREATE TABLE IF NOT EXISTS news_runs (
+  id text PRIMARY KEY,
+  started_at timestamptz NOT NULL,
+  live boolean NOT NULL,
+  article_count integer NOT NULL,
+  live_sources integer NOT NULL,
+  total_sources integer NOT NULL
+);
